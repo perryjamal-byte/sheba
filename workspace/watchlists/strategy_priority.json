@@ -1,0 +1,12 @@
+{
+  "enabled_strategies": [
+    "breakout_continuation_long",
+    "breakdown_continuation_short"
+  ],
+  "watch_strategies": [
+    "near_vah_breakout_watch",
+    "near_val_breakdown_watch",
+    "near_poc_above_balance_watch",
+    "near_poc_below_balance_watch"
+  ]
+}

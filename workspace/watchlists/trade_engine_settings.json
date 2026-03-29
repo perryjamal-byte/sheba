@@ -1,0 +1,7 @@
+{
+  "min_risk_reward": 1.5,
+  "breakout_buffer_pct": 0.0025,
+  "breakdown_buffer_pct": 0.0025,
+  "poc_reclaim_buffer_pct": 0.0015,
+  "poc_reject_buffer_pct": 0.0015
+}

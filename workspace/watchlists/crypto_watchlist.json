@@ -1,0 +1,25 @@
+{
+  "assets": [
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "alert_above": 100000,
+      "alert_below": 90000,
+      "notes": "Core watch asset"
+    },
+    {
+      "symbol": "ETH",
+      "name": "Ethereum",
+      "alert_above": 5000,
+      "alert_below": 3000,
+      "notes": "Main smart contract asset"
+    },
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "alert_above": 300,
+      "alert_below": 100,
+      "notes": "High-volatility watch asset"
+    }
+  ]
+}

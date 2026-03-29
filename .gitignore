@@ -1,0 +1,40 @@
+# ── Secrets (NEVER commit these) ─────────────────────────────────────────────
+.env
+*.pem
+*.key
+secrets/
+
+# ── Personal data (stays local) ───────────────────────────────────────────────
+data/logs/
+data/brain/
+data/memory/
+data/journal/
+data/notes.jsonl
+data/dev_log.jsonl
+data/file_index_cache.json
+data/movie_project.json
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ── Editor ────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo

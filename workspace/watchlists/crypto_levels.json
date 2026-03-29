@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "symbol": "BTC",
+      "vah": 73000,
+      "val": 68000,
+      "poc": 70500,
+      "ma_200w": 45000,
+      "notes": "Placeholder levels for engine build"
+    },
+    {
+      "symbol": "ETH",
+      "vah": 2600,
+      "val": 2100,
+      "poc": 2350,
+      "ma_200w": 1800,
+      "notes": "Placeholder levels for engine build"
+    },
+    {
+      "symbol": "SOL",
+      "vah": 110,
+      "val": 85,
+      "poc": 97,
+      "ma_200w": 70,
+      "notes": "Placeholder levels for engine build"
+    }
+  ]
+}

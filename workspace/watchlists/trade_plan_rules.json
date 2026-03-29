@@ -1,0 +1,20 @@
+{
+  "breakout_continuation_long": {
+    "entry_trigger": "above_vah",
+    "stop_reference": "vah",
+    "target1_multiple_of_value_range": 0.5,
+    "target2_multiple_of_value_range": 1.0
+  },
+  "breakdown_continuation_short": {
+    "entry_trigger": "below_val",
+    "stop_reference": "val",
+    "target1_multiple_of_value_range": 0.5,
+    "target2_multiple_of_value_range": 1.0
+  },
+  "no_trade": {
+    "entry_trigger": "none",
+    "stop_reference": "none",
+    "target1_multiple_of_value_range": 0.0,
+    "target2_multiple_of_value_range": 0.0
+  }
+}

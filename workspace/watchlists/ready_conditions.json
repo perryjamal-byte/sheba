@@ -1,0 +1,8 @@
+{
+  "promote_watch_to_ready": {
+    "near_vah_breakout_watch": "price_above_vah",
+    "near_val_breakdown_watch": "price_below_val",
+    "near_poc_above_balance_watch": "price_above_vah",
+    "near_poc_below_balance_watch": "price_below_val"
+  }
+}

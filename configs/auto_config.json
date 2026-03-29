@@ -1,0 +1,13 @@
+{
+  "auto_mode": true,
+  "min_confidence": 70,
+  "max_daily_auto_trades": 5,
+  "paper_trading": false,
+  "trade_mode": "perp",
+  "leverage": 3,
+  "risk_pct": 0.04,
+  "paper_balance_usdc": 10000.0,
+  "scan_interval_minutes": 30,
+  "approval_timeout_seconds": 300,
+  "voice_replies": false
+}

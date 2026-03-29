@@ -1,0 +1,12 @@
+{
+  "near_poc_above_balance_watch": {
+    "promote_to_strategy": "breakout_continuation_long",
+    "required_regime": "bullish_above_200wma",
+    "trigger_rule": "price_above_trigger"
+  },
+  "near_poc_below_balance_watch": {
+    "promote_to_strategy": "breakdown_continuation_short",
+    "required_regime": "bearish_below_200wma",
+    "trigger_rule": "price_below_trigger"
+  }
+}
