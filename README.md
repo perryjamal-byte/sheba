@@ -25,7 +25,7 @@
 | Groq (fallback AI) | Free |
 | Ollama (local offline AI) | Free |
 | Tailscale (remote phone access) | Free |
-| Telegram alerts | Free |
+| Trade alerts (local web UI) | Free |
 | Coinbase API | Free |
 | **Total** | **$0/month** |
 
@@ -141,7 +141,7 @@ her capabilities. Add any MCP server to give her new tools without rewriting cod
 - [x] Blender MCP (3D content creation)
 - [ ] WebSocket real-time price feed (replace polling)
 - [ ] Live trade execution engine
-- [ ] Trade alerts in web UI + Telegram
+- [ ] Real-time trade alerts in local web UI (no third parties)
 - [ ] LunarCrush sentiment as signal layer
 - [ ] Portfolio performance dashboard
 - [ ] Multi-agent spawning

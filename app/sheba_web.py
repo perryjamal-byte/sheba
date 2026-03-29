@@ -17,6 +17,8 @@ PORT = 8080
 _inbox: queue.Queue = None          # set by start_web_server — messages IN from user
 _outbox: list       = []            # messages OUT from Sheba to browser
 _outbox_lock        = threading.Lock()
+_trades: list       = []            # live trade cards
+_trades_lock        = threading.Lock()
 
 # ── Flask app ─────────────────────────────────────────────────────────────────
 app = Flask(__name__)
@@ -38,6 +40,31 @@ HTML = r"""<!DOCTYPE html>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { display: flex; flex-direction: column; height: 100dvh; }
+
+    /* ── Tabs ── */
+    #tabs { display: flex; background: #1c1c1e; border-bottom: 1px solid #2c2c2e; flex-shrink: 0; }
+    .tab { flex: 1; padding: 10px; text-align: center; font-size: 13px; font-weight: 600;
+           color: #8e8e93; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab.active { color: #fff; border-bottom: 2px solid #0a84ff; }
+
+    /* ── Trade panel ── */
+    #trade-panel { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 10px; }
+    #trade-panel.visible { display: flex; }
+    .trade-card {
+      background: #1c1c1e; border-radius: 14px; padding: 14px 16px;
+      border-left: 4px solid #30d158;
+    }
+    .trade-card.short { border-left-color: #ff453a; }
+    .trade-card .tc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .trade-card .tc-sym { font-size: 17px; font-weight: 700; }
+    .trade-card .tc-side { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
+    .tc-side.long  { background: #1a3a1a; color: #30d158; }
+    .tc-side.short { background: #3a1a1a; color: #ff453a; }
+    .trade-card .tc-row { display: flex; justify-content: space-between; font-size: 13px;
+                          color: #ebebf5cc; padding: 2px 0; }
+    .trade-card .tc-row span:last-child { font-weight: 500; color: #fff; }
+    .trade-card .tc-status { margin-top: 8px; font-size: 11px; color: #8e8e93; }
+    .no-trades { color: #636366; text-align: center; margin-top: 40px; font-size: 14px; }
 
     #header {
       background: #1c1c1e;
@@ -138,7 +165,13 @@ HTML = r"""<!DOCTYPE html>
     <div class="sub">Autonomous Agent — Always On</div>
   </div>
 
+  <div id="tabs">
+    <div class="tab active" onclick="switchTab('chat')">CHAT</div>
+    <div class="tab" onclick="switchTab('trades')" id="tab-trades">TRADES</div>
+  </div>
+
   <div id="chat"></div>
+  <div id="trade-panel"></div>
   <div id="typing">Sheba is thinking…</div>
 
   <div id="input-bar">
@@ -229,6 +262,68 @@ HTML = r"""<!DOCTYPE html>
       this.style.height = Math.min(this.scrollHeight, 120) + 'px';
     });
 
+    // ── Tab switching ─────────────────────────────────────────────────────────
+    var currentTab = 'chat';
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      document.querySelector('[onclick="switchTab(\'' + tab + '\')"]').classList.add('active');
+      document.getElementById('chat').style.display       = tab === 'chat'   ? 'flex' : 'none';
+      document.getElementById('trade-panel').style.display = tab === 'trades' ? 'flex' : 'none';
+      document.getElementById('input-bar').style.display  = tab === 'chat'   ? 'flex' : 'none';
+      if (tab === 'trades') {
+        document.getElementById('tab-trades').style.color = '#fff';
+        pollTrades();
+      }
+    }
+
+    // ── Trade cards ───────────────────────────────────────────────────────────
+    var lastTradeTs = 0;
+    function renderTrade(t) {
+      var panel = document.getElementById('trade-panel');
+      var no    = panel.querySelector('.no-trades');
+      if (no) no.remove();
+      var card  = document.createElement('div');
+      var side  = (t.side || '').toLowerCase();
+      card.className = 'trade-card ' + side;
+      var ts = t.ts ? new Date(t.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
+      card.innerHTML =
+        '<div class="tc-header">' +
+          '<span class="tc-sym">' + (t.symbol||'') + '</span>' +
+          '<span class="tc-side ' + side + '">' + side.toUpperCase() + '</span>' +
+        '</div>' +
+        '<div class="tc-row"><span>Entry</span><span>$' + Number(t.entry||0).toLocaleString() + '</span></div>' +
+        '<div class="tc-row"><span>Stop</span><span>$' + Number(t.stop||0).toLocaleString() + '</span></div>' +
+        '<div class="tc-row"><span>Target 1</span><span>$' + Number(t.target_1||0).toLocaleString() + '</span></div>' +
+        '<div class="tc-row"><span>Target 2</span><span>$' + Number(t.target_2||0).toLocaleString() + '</span></div>' +
+        '<div class="tc-row"><span>R:R</span><span>' + (t.rr||'—') + ':1</span></div>' +
+        '<div class="tc-status">' + (t.status||'') + ' · ' + ts + '</div>';
+      panel.insertBefore(card, panel.firstChild);
+    }
+
+    function pollTrades() {
+      fetch('/trades?since=' + lastTradeTs)
+        .then(function(r) { return r.json(); })
+        .then(function(trades) {
+          trades.forEach(function(t) {
+            renderTrade(t);
+            if (t.ts_num && t.ts_num > lastTradeTs) lastTradeTs = t.ts_num;
+          });
+          if (currentTab === 'trades') setTimeout(pollTrades, 3000);
+        })
+        .catch(function() { if (currentTab === 'trades') setTimeout(pollTrades, 5000); });
+    }
+
+    // ── Init trade panel ──────────────────────────────────────────────────────
+    (function() {
+      var panel = document.getElementById('trade-panel');
+      panel.style.display = 'none';
+      var empty = document.createElement('div');
+      empty.className = 'no-trades';
+      empty.textContent = 'No trades yet — engine is watching the market';
+      panel.appendChild(empty);
+    })();
+
     poll();
   </script>
 </body>
@@ -258,12 +353,30 @@ def poll():
     return jsonify(msgs)
 
 
+@app.route("/trades")
+def trades():
+    since = float(request.args.get("since", 0))
+    with _trades_lock:
+        result = [t for t in _trades if t.get("ts_num", 0) > since]
+    return jsonify(result)
+
+
 @app.route("/health")
 def health():
     return jsonify({"status": "ok", "port": PORT})
 
 
 # ── Public API ─────────────────────────────────────────────────────────────────
+
+def web_trade(trade: dict):
+    """Push a trade card to the TRADES tab in the browser UI."""
+    ts_num = time.time()
+    with _trades_lock:
+        _trades.append({**trade, "ts_num": ts_num})
+        if len(_trades) > 100:
+            _trades.pop(0)
+    log.info(f"Trade card: {trade.get('symbol')} {trade.get('side')} {trade.get('status')}")
+
 
 def web_send(text: str):
     """Called by sheba_007 to push a message to the browser UI."""

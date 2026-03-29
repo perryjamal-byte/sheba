@@ -798,12 +798,22 @@ def _background_loop():
 def main():
     import sys
     sys.path.insert(0, str(Path(__file__).parent))
-    from sheba_web import start_web_server, web_send
+    from sheba_web import start_web_server, web_send, web_trade
 
     log.info("Sheba Agent starting...")
 
     # Start web UI
     start_web_server(queue.Queue())
+
+    # Start trade engine
+    import trade_engine
+    trade_engine.init(
+        web_send_fn = web_send,
+        web_trade_fn = web_trade,
+        cb_key = COINBASE_KEY,
+        cb_sec = COINBASE_SEC,
+    )
+    trade_engine.start()
 
     # Import web inbox directly
     import sheba_web

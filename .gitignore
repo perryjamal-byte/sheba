@@ -27,6 +27,9 @@ build/
 venv/
 env/
 
+# ── Generated reports / runtime output ───────────────────────────────────────
+workspace/reports/
+
 # ── macOS ─────────────────────────────────────────────────────────────────────
 .DS_Store
 .AppleDouble

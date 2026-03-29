@@ -77,7 +77,7 @@ and talks to you through your phone — all without you touching a keyboard.
 │  │              SYSTEM / INFRA                         │   │
 │  │  • macOS LaunchAgents (always-on, auto-restart)     │   │
 │  │  • Tailscale (remote access · free tier)            │   │
-│  │  • Telegram Bot (push alerts · free)                │   │
+│  │  • Local Web UI (real-time alerts via SSE)           │   │
 │  └─────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -103,7 +103,7 @@ Sign up: [build.nvidia.com](https://build.nvidia.com) · [groq.com](https://groq
 |---------|-----|------|
 | Web UI | Flask on port 8080 | Free |
 | Remote access | Tailscale (VPN) | Free tier |
-| Push alerts | Telegram Bot API | Free |
+| Push alerts | Local web UI (SSE) | Free — no third party |
 | iMessage | imsg CLI binary | Free (Mac only) |
 
 Your data never leaves your network. Tailscale encrypts everything end-to-end.
@@ -282,7 +282,7 @@ launchctl load ~/Library/LaunchAgents/com.youragent.runner.plist
 
 - [ ] WebSocket price feed (real-time vs 30min polling)
 - [ ] Live trade execution engine
-- [ ] Trade alerts to web UI + Telegram
+- [ ] Real-time trade alerts to local web UI only (no third parties)
 - [ ] LunarCrush sentiment layer
 - [ ] Portfolio performance dashboard in web UI
 - [ ] Multi-agent support (spawn specialist agents)
